@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wonderland — A Place For Curious Minds</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --lime:   #c8f135;
+      --coral:  #ff5e45;
+      --sky:    #4fd4f8;
+      --violet: #b07fff;
+      --cream:  #fef9ed;
+      --ink:    #1a1209;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ── */
+    #cursor {
+      width: 18px; height: 18px;
+      background: var(--coral);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform .12s ease, background .2s ease, width .2s ease, height .2s ease;
+      mix-blend-mode: multiply;
+    }
+    #cursor.big { width: 52px; height: 52px; background: var(--lime); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 2.5rem;
+      z-index: 100;
+      mix-blend-mode: multiply;
+    }
+    .logo {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem; font-weight: 900;
+      letter-spacing: -.03em;
+      color: var(--ink);
+    }
+    .logo span { color: var(--coral); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--ink);
+      font-size: .9rem; font-weight: 500;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -3px; left: 0;
+      width: 0; height: 2px; background: var(--coral);
+      transition: width .3s ease;
+    }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 7rem 2.5rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-text { position: relative; z-index: 2; }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: .75rem; font-weight: 500;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: .35rem .85rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+      animation: popIn .6s cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -.04em;
+      margin-bottom: 1.5rem;
+    }
+    h1 em { font-style: italic; color: var(--coral); }
+    h1 .waving { display: inline-block; animation: wave 1.8s ease-in-out infinite; }
+
+    .hero-sub {
+      font-size: 1.1rem; line-height: 1.7;
+      max-width: 38ch;
+      color: #555;
+      margin-bottom: 2.5rem;
+      animation: fadeUp .8s .3s ease both;
+    }
+
+    .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: .85rem 2rem;
+      border-radius: 999px;
+      font-size: .95rem; font-weight: 500;
+      text-decoration: none;
+      cursor: none;
+      transition: transform .2s ease, box-shadow .2s ease;
+      animation: fadeUp .8s .45s ease both;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.15); }
+    .btn-primary { background: var(--coral); color: #fff; }
+    .btn-outline { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+
+    /* ── Hero Illustration ── */
+    .hero-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      height: 520px;
+      animation: fadeIn 1s .2s ease both;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 40% 60% 55% 45% / 45% 50% 50% 55%;
+      animation: blobMorph 8s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 380px; height: 380px; background: var(--violet); opacity: .7; animation-delay: 0s; }
+    .blob-2 { width: 280px; height: 280px; background: var(--sky); opacity: .6; animation-delay: -3s; transform: translate(60px, -60px); }
+    .blob-3 { width: 200px; height: 200px; background: var(--lime); opacity: .8; animation-delay: -5s; transform: translate(-80px, 70px); }
+
+    .float-card {
+      position: absolute;
+      background: #fff;
+      border-radius: 18px;
+      padding: 1rem 1.4rem;
+      box-shadow: 0 12px 40px rgba(0,0,0,.12);
+      font-size: .85rem; font-weight: 500;
+      display: flex; align-items: center; gap: .6rem;
+      animation: float 4s ease-in-out infinite;
+      z-index: 3;
+    }
+    .float-card .dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    }
+    .card-a { top: 60px; right: 20px; animation-delay: 0s; }
+    .card-b { bottom: 80px; left: 0; animation-delay: -2s; }
+    .card-c { top: 50%; left: 20px; transform: translateY(-50%); animation-delay: -1s; }
+
+    .big-num {
+      position: absolute; z-index: 3;
+      font-family: 'Fraunces', serif; font-weight: 900;
+      font-size: 9rem; color: rgba(255,255,255,.9);
+      text-shadow: 0 4px 20px rgba(0,0,0,.1);
+      line-height: 1; letter-spacing: -.05em;
+      animation: spin 20s linear infinite;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      background: var(--ink); color: var(--lime);
+      padding: 1rem 0; overflow: hidden;
+      font-family: 'Fraunces', serif;
+      font-size: 1.3rem; font-style: italic;
+      white-space: nowrap;
+    }
+    .marquee-track {
+      display: inline-flex; gap: 3rem;
+      animation: marquee 18s linear infinite;
+    }
+    .marquee-track span { opacity: .5; }
+
+    /* ── CARDS SECTION ── */
+    .section { padding: 6rem 2.5rem; }
+    .section-label {
+      font-size: .75rem; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: #999; margin-bottom: .6rem;
+    }
+    .section-title {
+      font-family: 'Fraunces', serif; font-weight: 900;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      letter-spacing: -.03em; line-height: 1.1;
+      margin-bottom: 3rem;
+    }
+    .section-title em { font-style: italic; color: var(--violet); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      border-radius: 24px;
+      padding: 2rem;
+      position: relative; overflow: hidden;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      cursor: none;
+    }
+    .card:hover { transform: translateY(-8px) rotate(-1deg); }
+    .card-icon {
+      font-size: 2.5rem; margin-bottom: 1.2rem;
+      display: block;
+    }
+    .card h3 {
+      font-family: 'Fraunces', serif; font-weight: 700;
+      font-size: 1.35rem; margin-bottom: .6rem;
+    }
+    .card p { font-size: .9rem; line-height: 1.6; opacity: .8; }
+    .card-1 { background: var(--lime); }
+    .card-2 { background: var(--coral); color: #fff; }
+    .card-3 { background: var(--sky); }
+    .card-4 { background: var(--violet); color: #fff; }
+
+    .card::before {
+      content: ''; position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.15);
+      bottom: -60px; right: -60px;
+    }
+
+    /* ── STATS ── */
+    .stats { background: var(--ink); color: #fff; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 3rem;
+    }
+    .stat-num {
+      font-family: 'Fraunces', serif; font-weight: 900;
+      font-size: 4rem; line-height: 1;
+      letter-spacing: -.04em;
+    }
+    .stat-num span { color: var(--lime); }
+    .stat-label { font-size: .85rem; opacity: .5; margin-top: .4rem; }
+
+    /* ── TESTIMONIALS ── */
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .testi {
+      background: #fff;
+      border: 2px solid #ede8db;
+      border-radius: 20px;
+      padding: 2rem;
+      transition: border-color .2s ease, transform .2s ease;
+      cursor: none;
+    }
+    .testi:hover { border-color: var(--coral); transform: translateY(-4px); }
+    .testi-quote {
+      font-family: 'Fraunces', serif; font-style: italic;
+      font-size: 1.05rem; line-height: 1.6;
+      margin-bottom: 1.2rem;
+    }
+    .testi-author { display: flex; align-items: center; gap: .8rem; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .author-name { font-weight: 500; font-size: .9rem; }
+    .author-role { font-size: .78rem; color: #999; }
+
+    /* ── CTA ── */
+    .cta-section {
+      background: var(--coral);
+      border-radius: 32px;
+      margin: 0 2.5rem 6rem;
+      padding: 5rem 3rem;
+      text-align: center;
+      color: #fff;
+      position: relative; overflow: hidden;
+    }
+    .cta-section h2 {
+      font-family: 'Fraunces', serif; font-weight: 900;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      letter-spacing: -.04em; margin-bottom: 1rem;
+    }
+    .cta-section p { font-size: 1.1rem; opacity: .85; margin-bottom: 2rem; }
+    .cta-section .btn-primary {
+      background: #fff; color: var(--coral);
+      animation: none;
+    }
+    .cta-bg {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,.12);
+    }
+    .cta-bg-1 { width: 400px; height: 400px; top: -150px; left: -100px; }
+    .cta-bg-2 { width: 300px; height: 300px; bottom: -120px; right: -80px; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem 2.5rem;
+      border-top: 2px solid #ede8db;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    footer .logo { font-size: 1.2rem; }
+    footer p { font-size: .82rem; color: #999; }
+
+    /* ── SCATTER DOTS ── */
+    .dot-scatter { position: absolute; pointer-events: none; z-index: 0; }
+    .scatter-dot {
+      position: absolute; border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    /* ── KEYFRAMES ── */
+    @keyframes popIn {
+      0%   { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      0%   { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      0%   { opacity: 0; } 100% { opacity: 1; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-14px); }
+    }
+    @keyframes blobMorph {
+      0%   { border-radius: 40% 60% 55% 45% / 45% 50% 50% 55%; }
+      33%  { border-radius: 60% 40% 45% 55% / 55% 45% 55% 45%; }
+      66%  { border-radius: 45% 55% 60% 40% / 50% 60% 40% 50%; }
+      100% { border-radius: 55% 45% 40% 60% / 40% 55% 45% 60%; }
+    }
+    @keyframes marquee {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes wave {
+      0%, 100% { transform: rotate(-8deg); }
+      50%       { transform: rotate(12deg); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; padding-top: 6rem; }
+      .hero-visual { height: 320px; }
+      .blob-1 { width: 260px; height: 260px; }
+      .blob-2 { width: 180px; height: 180px; }
+      nav .nav-links { display: none; }
+      .cta-section { margin: 0 1rem 4rem; padding: 3rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">wonder<span>·</span>land</div>
+    <ul class="nav-links">
+      <li><a href="#explore">Explore</a></li>
+      <li><a href="#thoughts">Thoughts</a></li>
+      <li><a href="#connect">Connect</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="dot-scatter" style="inset:0;">
+      <div class="scatter-dot" style="width:12px;height:12px;background:var(--lime);top:20%;left:5%;animation-delay:-1s;"></div>
+      <div class="scatter-dot" style="width:8px;height:8px;background:var(--coral);top:70%;left:8%;animation-delay:-3s;"></div>
+      <div class="scatter-dot" style="width:16px;height:16px;background:var(--violet);top:40%;left:45%;opacity:.4;animation-delay:-2s;"></div>
+    </div>
+
+    <div class="hero-text">
+      <div class="hero-tag">✦ A Curious Little Place on the Web</div>
+      <h1>
+        Life's too short<br>
+        for <em>boring</em><br>
+        websites <span class="waving">👋</span>
+      </h1>
+      <p class="hero-sub">
+        We believe the web should feel alive — full of colour, character, and the kind of joy that makes you scroll just to see what's next.
+      </p>
+      <div class="btn-group">
+        <a href="#explore" class="btn btn-primary">Start Exploring</a>
+        <a href="#thoughts" class="btn btn-outline">Read Our Thoughts</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+      <div class="big-num">✦</div>
+
+      <div class="float-card card-a">
+        <div class="dot" style="background:var(--lime);"></div>
+        <span>Ideas Growing 🌱</span>
+      </div>
+      <div class="float-card card-b">
+        <div class="dot" style="background:var(--coral);"></div>
+        <span>Pure Imagination ✨</span>
+      </div>
+      <div class="float-card card-c">
+        <div class="dot" style="background:var(--violet);"></div>
+        <span>Always Playful 🎨</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Curiosity</span> ✦ <span>Colour</span> ✦ <span>Connection</span> ✦ <span>Creativity</span> ✦
+      <span>Courage</span> ✦ <span>Craft</span> ✦ <span>Community</span> ✦ <span>Chaos</span> ✦ &nbsp;
+      <span>Curiosity</span> ✦ <span>Colour</span> ✦ <span>Connection</span> ✦ <span>Creativity</span> ✦
+      <span>Courage</span> ✦ <span>Craft</span> ✦ <span>Community</span> ✦ <span>Chaos</span> ✦
+    </div>
+  </div>
+
+  <!-- EXPLORE CARDS -->
+  <section class="section" id="explore">
+    <p class="section-label reveal">What We're About</p>
+    <h2 class="section-title reveal">Four corners of <em>wonder</em></h2>
+    <div class="cards-grid">
+      <div class="card card-1 reveal">
+        <span class="card-icon">🎨</span>
+        <h3>Design & Art</h3>
+        <p>Visual explorations from the ridiculous to the sublime. Colour as a language. Shape as a feeling.</p>
+      </div>
+      <div class="card card-2 reveal">
+        <span class="card-icon">🧠</span>
+        <h3>Big Ideas</h3>
+        <p>Essays on technology, culture, and the strange things humans do when they get really enthusiastic.</p>
+      </div>
+      <div class="card card-3 reveal">
+        <span class="card-icon">🌍</span>
+        <h3>Adventures</h3>
+        <p>Stories from near and far. Because the world is extraordinarily weird and we love it for that.</p>
+      </div>
+      <div class="card card-4 reveal">
+        <span class="card-icon">🔧</span>
+        <h3>Making Things</h3>
+        <p>Tutorials, experiments, and half-baked prototypes that might actually be onto something.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="section stats">
+    <div class="stats-grid">
+      <div class="reveal">
+        <div class="stat-num">12<span>k</span></div>
+        <div class="stat-label">Happy readers every month</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-num">340<span>+</span></div>
+        <div class="stat-label">Articles & experiments</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-num">7<span>yrs</span></div>
+        <div class="stat-label">Of unhinged creativity</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Coffee consumed making this</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" id="thoughts">
+    <p class="section-label reveal">What People Say</p>
+    <h2 class="section-title reveal">Words that <em>warmed</em> our hearts</h2>
+    <div class="testi-grid">
+      <div class="testi reveal">
+        <p class="testi-quote">"I came for the articles and stayed because the whole place just feels like a hug wrapped in neon."</p>
+        <div class="testi-author">
+          <div class="avatar" style="background:var(--lime);">🦊</div>
+          <div>
+            <div class="author-name">Priya Mehta</div>
+            <div class="author-role">Graphic Designer, Mumbai</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi reveal">
+        <p class="testi-quote">"Genuinely the only newsletter I open instantly. Every single time it makes me think differently."</p>
+        <div class="testi-author">
+          <div class="avatar" style="background:var(--sky);">🐬</div>
+          <div>
+            <div class="author-name">Tom Okafor</div>
+            <div class="author-role">Software Engineer, Lagos</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi reveal">
+        <p class="testi-quote">"The design section alone is worth the bookmark. Refreshingly un-boring in a sea of boring."</p>
+        <div class="testi-author">
+          <div class="avatar" style="background:var(--violet);">🦋</div>
+          <div>
+            <div class="author-name">Léa Dubois</div>
+            <div class="author-role">Art Director, Paris</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-section" id="connect">
+    <div class="cta-bg cta-bg-1"></div>
+    <div class="cta-bg cta-bg-2"></div>
+    <h2>Ready to feel something?</h2>
+    <p>Join thousands of curious humans and land fresh wonder in your inbox every week.</p>
+    <a href="#" class="btn btn-primary">Subscribe — it's free ✦</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="logo">wonder<span>·</span>land</div>
+    <p>Made with too much enthusiasm & not enough sleep. © 2026</p>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, .card, .testi, .btn').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Cards stagger
+    document.querySelectorAll('.cards-grid .card').forEach((c, i) => {
+      c.style.transitionDelay = `${i * 0.08}s`;
+    });
+    document.querySelectorAll('.testi').forEach((t, i) => {
+      t.style.transitionDelay = `${i * 0.1}s`;
+    });
+  </script>
+</body>
+</html>
